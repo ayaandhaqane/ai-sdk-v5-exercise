@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Movie {
+  id          Int      @id @default(autoincrement())
+  title       String
+  year        Int
+  genre       String
+  rating      Float
+  director    String
+  description String
+  reviews     Review[]
+
+  @@index([genre])
+  @@index([rating])
+  @@index([year])
+}
+
+model User {
+  id            Int      @id @default(autoincrement())
+  name          String
+  email         String   @unique
+  age           Int
+  favoriteGenre String
+  reviews       Review[]
+
+  @@index([age])
+  @@index([favoriteGenre])
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  movieId   Int
+  userId    Int
+  rating    Float
+  comment   String
+  date      DateTime @default(now())
+  movie     Movie    @relation(fields: [movieId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([movieId])
+  @@index([userId])
+}
+
+model CachedMovie {
+  id        Int      @id @default(autoincrement())
+  imdbId    String   @unique
+  title     String
+  year      String
+  rated     String?
+  runtime   String?
+  genre     String?
+  director  String?
+  actors    String?
+  plot      String?
+  poster    String?
+  imdbRating String?
+  cachedAt  DateTime @default(now())
+
+  @@index([title])
+}
+
+model Joke {
+  id        Int      @id @default(autoincrement())
+  externalId String? @unique
+  joke      String
+  category  String   @default("dad")
+  thumbsUp  Int      @default(0)
+  thumbsDown Int     @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([category])
+}
